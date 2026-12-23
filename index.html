@@ -253,7 +253,7 @@ function parseNumber(val){
 const TABLE_HEADER={
   DV:['MST-KH-Số hóa đơn','Ngày','Tên khách hàng','Tổng tiền','Trạng thái','Check','Web tra cứu','ID/Fkey','Xem','✔'],
   DR:['MST-KH-Số hóa đơn','Ngày','Tên khách hàng','Tổng tiền','Trạng thái','Web','ID/Fkey','Công trình','Xem','✔'],
-  Tax:['Mã giao dịch','Tờ khai/Phụ lục','Kỳ tính thuế','Loại tờ khai','Lần nộp','Lần bổ sung','Ngày nộp','Trạng thái']
+  TAX:['Mã giao dịch','Tờ khai/Phụ lục','Kỳ tính thuế','Loại tờ khai','Lần nộp','Lần bổ sung','Ngày nộp','Trạng thái']
 };
 
 function renderHeader(group){
@@ -320,7 +320,7 @@ function load(){
     master.indeterminate = false;
     master.disabled = true;
   }
-  tb.innerHTML='<tr><td colspan="10">Đang load dữ liệu ...</td></tr>';
+  tb.innerHTML='<tr><td colspan="${cfg.group === 'TAX' ? 8 : 10}">Đang load dữ liệu ...</td></tr>';
 
   fetch(cfg.url).then(r=>r.text()).then(t=>{
     const rows=parseCSV(t);
@@ -329,7 +329,10 @@ function load(){
     const col = getColumnIndexes(headers, cfg.group); // Lấy các chỉ mục cột theo tên cột từ header row
     for(let i=4;i<rows.length;i++){
       const r=rows[i];
-      if (cfg.group === 'Tax') {
+        const d = cfg.group === 'TAX'
+          ? null
+          : r[col.Nlap];
+      if (cfg.group === 'TAX') {
         const taxYear = getTaxYear(r[col.KyThue]);
         if (!taxYear) continue;
         if (y !== 'all' && taxYear !== y) continue;
@@ -415,7 +418,7 @@ function SafeLink(url, text='xem file'){
 function render(data){
   tb.innerHTML='';
   if(!data.length){
-    tb.innerHTML='<tr><td colspan="10">Không có dữ liệu</td></tr>';
+    tb.innerHTML='<tr><td colspan="${cfg.group === 'TAX' ? 8 : 10}">Không có dữ liệu</td></tr>';
     document.querySelector('tfoot').style.display = 'none'; // Ẩn dòng tổng nếu không có dữ liệu
     return;
   }
