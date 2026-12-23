@@ -1,0 +1,159 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Hóa đơn điện tử</title>
+<link rel="icon" href="iconbill.ico" type="image/x-icon">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css-listinvoice.css">
+
+</head>
+<body>
+
+<div class="tabs" id="dashboardTabs">
+  <a class="home-link" href="/" title="Trang chủ" aria-label="Trang chủ">
+    <img src="/home.png" width="45" height="32" alt="Home"></a>
+  <a class="tab" data-tab="invoice" href="#">Hóa đơn</a>
+  <a class="tab" data-tab="lookup" href="tra-cuu-xml.html">Tra cứu XML</a>
+  <a class="tab" data-tab="calculate" href="may-tinh.html">Máy tính</a>
+</div>
+  
+<div class="controls">
+  <select id="source"></select>
+  <select id="year">
+  </select>
+  <button onclick="load()">Lấy dữ liệu</button>
+  <input id="search" placeholder="Tìm kiếm..." onkeyup="filter()">
+</div>
+
+<h2 id="title">Đang load dữ liệu...</h2>
+
+<div class="table-container">
+<table>
+<thead id="thead"></thead>
+<tbody id="tb">
+<tr><td colspan="10" align="center">Đang load dữ liệu ...</td></tr>
+</tbody>
+<tfoot>
+  <tr>
+    <th colspan="3" style="text-align:right">TỔNG</th>
+    <th id="sumTotal" class="number">0</th>
+    <th colspan="6"></th>
+  </tr>
+</tfoot>
+</table>
+</div>
+
+<script>
+/* =======================
+   CONFIG CSV
+======================= */
+const CSV_MAP = {
+  hddvfinn: {
+    label: 'Đầu vào Finn',
+    url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQO3pLRhtlvJe8P8YYzX5m__nmu8aGFkDLMDjb24w138AGwBzJ0sRKfwCG2TY6G69rz6EeeWdsGbeZn/pub?gid=1178854260&single=true&output=csv',
+    group: 'DV'
+  },
+  hddrfinn: {
+    label: 'Đầu ra Finn',
+    url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQO3pLRhtlvJe8P8YYzX5m__nmu8aGFkDLMDjb24w138AGwBzJ0sRKfwCG2TY6G69rz6EeeWdsGbeZn/pub?gid=1704976963&single=true&output=csv',
+    group: 'DR'
+  },
+  hddvfinnmanufactoring: {
+    label: 'Đầu vào Finn Manufactoring',
+    url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTdQrNV5wUAozJKzJAm9wH-FGurS2ZV0pgXPF5uNYgXes1lfGA_0rJ-CK5eN1Iv_G7HQze44o4R1mLq/pub?gid=1178854260&single=true&output=csv',
+    group: 'DV'
+  },
+  hddrfinnmanufactoring: {
+    label: 'Đầu ra Finn Manufactoring',
+    url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTdQrNV5wUAozJKzJAm9wH-FGurS2ZV0pgXPF5uNYgXes1lfGA_0rJ-CK5eN1Iv_G7HQze44o4R1mLq/pub?gid=1704976963&single=true&output=csv',
+    group: 'DR'
+  },
+  hddvvanthanh: {
+    label: 'Đầu vào Vạn Thành',
+    url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTf-gHCvcQqZjds_f19_HHLq_SesslQoNZa8mQJxnJArXYcWljoNN_spWTDxwe_6GEPIlpiH2aO0uDB/pub?gid=1178854260&single=true&output=csv',
+    group: 'DV'
+  },
+  hddrvanthanh: {
+    label: 'Đầu ra Vạn Thành',
+    url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTf-gHCvcQqZjds_f19_HHLq_SesslQoNZa8mQJxnJArXYcWljoNN_spWTDxwe_6GEPIlpiH2aO0uDB/pub?gid=1704976963&single=true&output=csv',
+    group: 'DR'
+  },
+  hddvqngtech: {
+    label: 'Đầu vào QNG Tech',
+    url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT4N8lUoy8KkrwLKiksCtyguvPJ-OIFUFCT6t8PiXY_t-aaZ_iwESfF_uZvP6JtokEJJnRRj28qvpQV/pub?gid=1178854260&single=true&output=csv',
+    group: 'DV'
+  },
+  hddrqngtech: {
+    label: 'Đầu ra QNG Tech',
+    url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT4N8lUoy8KkrwLKiksCtyguvPJ-OIFUFCT6t8PiXY_t-aaZ_iwESfF_uZvP6JtokEJJnRRj28qvpQV/pub?gid=1704976963&single=true&output=csv',
+    group: 'DR'
+  },
+  hddvhtech: {
+    label: 'Đầu vào HTech',
+    url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSWxwZHymg6eNCyzTh_wu0lU5DR92vsYQVWPCfIJLOhDIxVePB09NOoqwHGcYTPgGoXvcVvP4CQ-wgR/pub?gid=1178854260&single=true&output=csv',
+    group: 'DV'
+  },
+  hddrhtech: {
+    label: 'Đầu ra HTech',
+    url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSWxwZHymg6eNCyzTh_wu0lU5DR92vsYQVWPCfIJLOhDIxVePB09NOoqwHGcYTPgGoXvcVvP4CQ-wgR/pub?gid=1704976963&single=true&output=csv',
+    group: 'DR'
+  },
+  hddvaidi: {
+    label: 'Đầu vào Aidi',
+    url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTxDK88EIVmwRcJw7y0qgzn-HhtQnxSDJ_hm1Qt8HMaZLryBwA_ctzvJNd5OtYMUT0_FS-u9AWnJqGC/pub?gid=1178854260&single=true&output=csv',
+    group: 'DV'
+  },
+  hddvvanlang: {
+    label: 'Đầu vào Văn Lang',
+    url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTWzGlKNRTMv71WXX40DeLtJUT1ECez5iAekMBSZudBG9L7JoDhky7WRkYZXxmAR-2DWVsIsuhZUx1R/pub?gid=1178854260&single=true&output=csv',
+    group: 'DV'
+  },
+  hddrvanlang: {
+    label: 'Đầu ra Văn Lang',
+    url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTWzGlKNRTMv71WXX40DeLtJUT1ECez5iAekMBSZudBG9L7JoDhky7WRkYZXxmAR-2DWVsIsuhZUx1R/pub?gid=1704976963&single=true&output=csv',
+    group: 'DR'
+  },
+  hddvbinhan: {
+    label: 'Đầu vào Bình An',
+    url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQlcShORtd3cUKM1YYK9ydvpaywQ55QeHoIYLhFERMmmu-m_5Elr98znlumnAikLp5tRRgv1jGEBROA/pub?gid=1178854260&single=true&output=csv',
+    group: 'DV'
+  },
+  hddrbinhan: {
+    label: 'Đầu ra Bình An',
+    url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQlcShORtd3cUKM1YYK9ydvpaywQ55QeHoIYLhFERMmmu-m_5Elr98znlumnAikLp5tRRgv1jGEBROA/pub?gid=1704976963&single=true&output=csv',
+    group: 'DR'
+  },
+  hddvthanhcong: {
+    label: 'Đầu vào Thành Công',
+    url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSMOGjZMU_IKDgBP5imMiM-ipwvSx8VWhf5EkypJJC3r3xY2keQI6hM8O9F8xshMwuuFkg8lL2YDhQ0/pub?gid=1178854260&single=true&output=csv',
+    group: 'DV'
+  },
+  hddrthanhcong: {
+    label: 'Đầu ra Thành Công',
+    url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSMOGjZMU_IKDgBP5imMiM-ipwvSx8VWhf5EkypJJC3r3xY2keQI6hM8O9F8xshMwuuFkg8lL2YDhQ0/pub?gid=1704976963&single=true&output=csv',
+    group: 'DR'
+  },
+  hddvphuongnam: {
+    label: 'Đầu vào Phương Nam',
+    url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSCpFbKaOB9qSrAqPduhUxbgiXKc9D3cekOWdl86jbXJWMcGPPZ9picCsCwkX8YAWkqSs9mFYI2t2lL/pub?gid=1178854260&single=true&output=csv',
+    group: 'DV'
+  },
+  hddrphuongnam: {
+    label: 'Đầu ra Phương Nam',
+    url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSCpFbKaOB9qSrAqPduhUxbgiXKc9D3cekOWdl86jbXJWMcGPPZ9picCsCwkX8YAWkqSs9mFYI2t2lL/pub?gid=1704976963&single=true&output=csv',
+    group: 'DR'
+  },
+
+};
+
+window.startYear = 2019;
+</script>
+<script src="/invoice.js"></script>
+
+</body>
+</html>
