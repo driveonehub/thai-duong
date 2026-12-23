@@ -320,7 +320,7 @@ function load(){
     master.indeterminate = false;
     master.disabled = true;
   }
-  tb.innerHTML='<tr><td colspan="${cfg.group === 'TAX' ? 8 : 10}">Đang load dữ liệu ...</td></tr>';
+  tb.innerHTML=`<tr><td colspan="${cfg.group === 'TAX' ? 8 : 10}">Đang load dữ liệu ...</td></tr>`;
 
   fetch(cfg.url).then(r=>r.text()).then(t=>{
     const rows=parseCSV(t);
@@ -418,14 +418,15 @@ function SafeLink(url, text='xem file'){
 function render(data){
   tb.innerHTML='';
   if(!data.length){
-    tb.innerHTML='<tr><td colspan="${cfg.group === 'TAX' ? 8 : 10}">Không có dữ liệu</td></tr>';
+    const colspan = source.value === 'Tax' ? 8 : 10;
+    tb.innerHTML=`<tr><td colspan="${colspan}">Không có dữ liệu</td></tr>`;
     document.querySelector('tfoot').style.display = 'none'; // Ẩn dòng tổng nếu không có dữ liệu
     return;
   }
   data.forEach(r=>{
     const tr=document.createElement('tr');
 
-    const adRaw = (r.Dgroup==='DV' ? r.Nhaplieu : r.Congtrinh) ?? '';
+    const adRaw = r.Dgroup === 'DV'  ? (r.Nhaplieu ?? '') : (r.Dgroup === 'DR' ? (r.Congtrinh ?? '') : '');
     const adNorm = adRaw.replace(/\s+/g,'').toLowerCase();
 
     if(r.Dgroup === 'DV'){ // DV: chỉ bôi khi ngày lập (check) = NoData
