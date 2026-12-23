@@ -125,6 +125,7 @@ function getColumnIndexes(headers, group) {
     map.LanBS      = idx('Lần bổ sung');
     map.NgayNop    = idx('Ngày nộp');
     map.Trangthai  = idx('Tiến trình giải quyết hồ sơ (Trạng thái)');
+    map.LinkDuPhong = idx('Link dự phòng');
 }
 
   return map;
@@ -253,7 +254,7 @@ function parseNumber(val){
 const TABLE_HEADER={
   DV:['MST-KH-Số hóa đơn','Ngày','Tên khách hàng','Tổng tiền','Trạng thái','Check','Web tra cứu','ID/Fkey','Xem','✔'],
   DR:['MST-KH-Số hóa đơn','Ngày','Tên khách hàng','Tổng tiền','Trạng thái','Web','ID/Fkey','Công trình','Xem','✔'],
-  TAX:['Mã giao dịch','Tờ khai/Phụ lục','Kỳ tính thuế','Loại tờ khai','Lần nộp','Lần bổ sung','Ngày nộp','Trạng thái']
+  TAX:['Mã giao dịch','Tờ khai/Phụ lục','Kỳ tính thuế','Loại tờ khai','Lần nộp','Lần bổ sung','Ngày nộp','Trạng thái','Xem']
 };
 
 function renderHeader(group){
@@ -389,6 +390,8 @@ function load(){
           LanBS: r[col.LanBS],
           NgayNop: r[col.NgayNop],
           Trangthai: r[col.Trangthai]
+          LinkDuPhong: r[col.LinkDuPhong]
+
         };
       obj._search = Object.values(obj)
         .map(v => v ?? '').join(' ').toLowerCase();
@@ -477,6 +480,7 @@ function render(data){
   <td>${r.LanBS || ''}</td>
   <td>${r.NgayNop || ''}</td>
   <td>${r.Trangthai || ''}</td>
+  <td>${SafeLink(r.LinkDuPhong, 'Xem')}</td>
   `;
     }
     tb.appendChild(tr);
